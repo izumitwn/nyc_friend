@@ -1,0 +1,45 @@
+name: 每日天氣更新
+
+on:
+  schedule:
+    - cron: "0 16 * * *"   # UTC 16:00 = 台灣時間 00:00（GitHub 排程尖峰時可能晚幾分鐘）
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/weather.yml"
+      - ".github/scripts/update_weather.py"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: weather
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 抓預報、寫進 index.html
+        run: python .github/scripts/update_weather.py
+      - name: 有變動就 commit、push
+        id: push
+        run: |
+          if git diff --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "weather-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "天氣預報自動更新 $(TZ=Asia/Taipei date '+%m/%d')"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+      - name: 請 GitHub Pages 重新發布
+        if: steps.push.outputs.changed == '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
