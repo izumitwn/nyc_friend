@@ -1,8 +1,8 @@
-name: 每日天氣更新
+name: 每六小時天氣更新
 
 on:
   schedule:
-    - cron: "0 16 * * *"   # UTC 16:00 = 台灣時間 00:00（GitHub 排程尖峰時可能晚幾分鐘）
+    - cron: "7 4,10,16,22 * * *"   # 台灣時間 00:07、06:07、12:07、18:07（避開整點塞車；GitHub 排程仍可能延遲）
   workflow_dispatch:
   push:
     paths:
