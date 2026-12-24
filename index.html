@@ -631,7 +631,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   "use strict";
 
   /* 每次更新網頁時改這一行 */
-  var UPDATED = "2026-12-24 18:20";
+  var UPDATED = "2026-12-24 18:23";
   document.getElementById("stamp").textContent = "朋友版 ・ 更新：" + UPDATED;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1013,7 +1013,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   }
   function startNotes(){
     if (!NOTES_API) return;
-    document.querySelectorAll("[data-notes]").forEach(function(e){ e.removeAttribute("hidden"); });
+    document.querySelectorAll("a[data-notes]").forEach(function(e){ e.removeAttribute("hidden"); });
     $("nt-day").innerHTML = '<option value="">整趟行程</option>' + days.map(function(d){ return '<option value="' + d.d + '">' + d.d + '（' + d.w + '）' + esc(d.where) + '</option>'; }).join("");
     try { $("nt-name").value = localStorage.getItem("nt-name") || ""; } catch(e){}
     document.addEventListener("click", function(e){
