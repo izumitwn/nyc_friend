@@ -345,6 +345,20 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
 .nt-dlg input,.nt-dlg textarea,.nt-dlg select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:inherit;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 12px}
 .nt-dlg textarea{min-height:104px;resize:vertical}
 .nt-dlg .hp{position:absolute;left:-9999px}
+.nt-pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.nt-pic{position:relative;width:88px;height:88px;padding:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff;cursor:pointer}
+.nt-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.nt-pic:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
+.nt-pic i{position:absolute;right:2px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font:normal 16px/26px sans-serif}
+.nt-dlg .nt-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;padding:0;margin:0;border:0}
+.nt-dlg .nt-add{display:inline-flex;margin-top:0;font-size:15px}
+.nt-dlg .nt-file:focus-visible + .nt-add{outline:3px dashed var(--ink);outline-offset:2px}
+.nt-view{border:0;padding:0;background:none;max-width:100vw;max-height:100dvh;margin:auto;text-align:center}
+.nt-view::backdrop{background:rgba(30,34,37,.88)}
+.nt-view img{display:block;max-width:94vw;max-height:80dvh;margin:0 auto 12px;border-radius:10px}
+.nt-me{font:inherit;font-size:13px;color:#545C61;background:none;border:0;padding:12px 0;text-decoration:underline;cursor:pointer}
+.nt-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:15px}
+.nt-toast:empty{display:none}
 .nt-err{color:#A53D28;font-size:14px;margin:8px 0 0}
 .nt-err:empty{display:none}
 </style>
@@ -508,7 +522,19 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   <h2 class="sec-title">💬 大家的留言</h2>
   <p><button type="button" class="nt-btn big" data-open>我要留言</button></p>
   <div id="nt-every"></div>
+  <button type="button" class="nt-me" id="nt-me">TanTan 專用</button>
 </section>
+<div class="nt-toast" id="nt-toast" role="status"></div>
+<dialog class="nt-view" id="nt-view" aria-label="放大照片"><img id="nt-big" alt="留言附的照片"><button type="button" class="nt-btn plain" id="nt-close">關閉</button></dialog>
+<dialog class="nt-dlg" id="nt-code" aria-labelledby="nt-ch">
+  <form id="nt-cform">
+    <h2 id="nt-ch">TanTan 專用</h2>
+    <div class="muted">輸入通關碼後，這支手機傳的照片會馬上顯示。</div>
+    <label>通關碼<input id="nt-pass" type="password" autocomplete="off"></label>
+    <p class="nt-err" id="nt-cerr" role="alert"></p>
+    <div class="nt-acts"><button class="nt-btn">確定</button><button type="button" class="nt-btn plain" id="nt-cno">取消</button></div>
+  </form>
+</dialog>
 
 <dialog class="nt-dlg" id="nt-dlg" aria-labelledby="nt-h">
   <form id="nt-form">
@@ -516,9 +542,12 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     <div class="muted" id="nt-target"></div>
     <label id="nt-daywrap">想說哪一天<select id="nt-day"></select></label>
     <label>你的暱稱<input id="nt-name" maxlength="20" autocomplete="nickname" placeholder="神祕朋友"></label>
-    <label>留言<textarea id="nt-text" maxlength="200" required placeholder="例如：這家要提早排隊！"></textarea></label>
+    <label>留言<textarea id="nt-text" maxlength="200" placeholder="例如：這家要提早排隊！"></textarea></label>
+    <div style="margin-top:12px"><input class="nt-file" type="file" id="nt-file" accept="image/*" multiple><label class="nt-btn plain nt-add" for="nt-file">📷 加照片</label></div>
+    <div class="nt-pics" id="nt-prev"></div>
+    <p class="muted" id="nt-phint" style="margin:6px 0 0"></p>
     <input class="hp" id="nt-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <p class="muted" style="margin:6px 0 0">最多 200 字。所有人都看得到，請不要寫電話、住址或住在哪裡。</p>
+    <p class="muted" style="margin:6px 0 0">最多 200 字、3 張照片。所有人都看得到，請不要寫電話、住址或住在哪裡。</p>
     <p class="nt-err" id="nt-err" role="alert"></p>
     <div class="nt-acts"><button class="nt-btn" id="nt-send">送出</button><button type="button" class="nt-btn plain" id="nt-cancel">取消</button></div>
   </form>
@@ -602,7 +631,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   "use strict";
 
   /* 每次更新網頁時改這一行 */
-  var UPDATED = "2026-12-24 18:07";
+  var UPDATED = "2026-12-24 18:20";
   document.getElementById("stamp").textContent = "朋友版 ・ 更新：" + UPDATED;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -867,6 +896,57 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     ntCall({react:e, target:target, on:on}).then(function(j){ if (!j.ok) throw 0; ntDone(j); })
       .catch(function(){ ntBump(target, e, !on); ntDone(); });
   }
+  var ntPics = [], ntId = "", ntCode = "";
+  try { ntCode = localStorage.getItem("nt-code") || ""; } catch(e){}
+  function ntNewId(){
+    var b = crypto.getRandomValues(new Uint8Array(16)), h = Array.prototype.map.call(b, function(x){ return ("0" + x.toString(16)).slice(-2); }).join("");
+    return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+  }
+  /* 在手機上先縮小重畫，檔案變小，GPS 位置等資訊也一併去掉 */
+  function ntShrink(file){
+    return new Promise(function(ok, no){
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function(){
+        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        var d = c.toDataURL("image/jpeg", .8);
+        if (d.length > 2400000) d = c.toDataURL("image/jpeg", .55);
+        if (d.indexOf("data:image/jpeg") !== 0) no(); else ok(d);
+      };
+      img.onerror = function(){ URL.revokeObjectURL(u); no(); };
+      img.src = u;
+    });
+  }
+  function ntPrev(){
+    $("nt-prev").innerHTML = ntPics.map(function(d, i){ return '<button type="button" class="nt-pic" data-drop="' + i + '" aria-label="拿掉第 ' + (i + 1) + ' 張照片"><img src="' + d + '" alt=""><i aria-hidden="true">×</i></button>'; }).join("");
+    $("nt-phint").textContent = !ntPics.length ? "" : ntCode ? "你的照片會馬上顯示。" : "照片要等 TanTan 同意後才會出現。";
+  }
+  function ntAdd(files){
+    var list = Array.prototype.slice.call(files), room = 3 - ntPics.length;
+    $("nt-err").textContent = list.length > room ? "一次最多 3 張照片" : "";
+    ntBusy = true; $("nt-send").disabled = true;
+    list.slice(0, Math.max(0, room)).reduce(function(p, f){
+      return p.then(function(){ return ntShrink(f); }).then(function(d){ ntPics.push(d); ntPrev(); }).catch(function(){ $("nt-err").textContent = "有一張照片讀不了，換一張試試"; });
+    }, Promise.resolve()).then(function(){ ntBusy = false; $("nt-send").disabled = false; });
+  }
+  function ntPhotos(n){
+    if (!n.pics || !n.pics.length) return "";
+    return '<div class="nt-pics">' + n.pics.map(function(id, i){
+      return '<button type="button" class="nt-pic" data-pic="' + esc(id) + '" aria-label="放大第 ' + (i + 1) + ' 張照片"><img loading="lazy" referrerpolicy="no-referrer" data-pid="' + esc(id) + '" src="https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w400" alt=""></button>';
+    }).join("") + '</div>';
+  }
+  function ntToast(t){
+    $("nt-toast").textContent = t;
+    clearTimeout(ntToast.t); ntToast.t = setTimeout(function(){ $("nt-toast").textContent = ""; }, 6000);
+  }
+  function ntSetCode(c){
+    ntCode = c;
+    try { if (c) localStorage.setItem("nt-code", c); else localStorage.removeItem("nt-code"); } catch(e){}
+    $("nt-me").textContent = c ? "TanTan 模式開啟中（點一下關閉）" : "TanTan 專用";
+    ntPrev();
+  }
   function $(id){ return document.getElementById(id); }
   function ntWhen(ts){
     var d = new Date(ts);
@@ -874,7 +954,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   }
   function ntNote(n, where){
     var at = n.day ? n.day + (n.item ? "・" + n.item : "") : "整趟行程";
-    return '<li class="nt-note"><div class="nt-who"><b>' + esc(n.name) + '</b><span>' + ntWhen(n.ts) + '</span></div><p>' + esc(n.text) + '</p>' + ntReacts(n.id) +
+    return '<li class="nt-note"><div class="nt-who"><b>' + esc(n.name) + '</b><span>' + ntWhen(n.ts) + '</span></div>' + (n.text === "📷" ? "" : '<p>' + esc(n.text) + '</p>') + ntPhotos(n) + ntReacts(n.id) +
       (where ? (n.day ? '<button type="button" class="nt-at" data-goto="' + esc(n.day) + '">' + esc(at) + '</button>' : '<span class="nt-who">' + at + '</span>') : "") + '</li>';
   }
   function ntList(a, where){ return a.length ? '<ul class="nt-list">' + a.map(function(n){ return ntNote(n, where); }).join("") + '</ul>' : ""; }
@@ -890,7 +970,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     /* 給整天的留言；行程項目改名後，舊留言也放在這裡，不會不見 */
     var top = panel.querySelector(".nt-slot.day");
     if (top) top.innerHTML = '<button type="button" class="nt-btn" data-open>💬 對這一天留言</button>' + ntList(here.filter(function(n){ return titles.indexOf(n.item) < 0; }).map(function(n){
-      return n.item ? {id:n.id, ts:n.ts, day:n.day, name:n.name, text:"（" + n.item + "）" + n.text} : n;
+      return n.item ? {id:n.id, ts:n.ts, day:n.day, name:n.name, text:"（" + n.item + "）" + n.text, pics:n.pics} : n;
     }));
   }
   function paintNotes(){
@@ -927,6 +1007,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     $("nt-daywrap").hidden = !!ntTarget;
     $("nt-target").textContent = ntTarget ? ntTarget.day + (ntTarget.item ? "・" + ntTarget.item : "") : "";
     $("nt-err").textContent = "";
+    if (!ntId) ntId = ntNewId();
     $("nt-dlg").showModal();
     $("nt-text").focus();
   }
@@ -938,6 +1019,9 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     document.addEventListener("click", function(e){
       var o = e.target.closest("[data-open]"), g = e.target.closest("[data-goto]");
       var r = e.target.closest("[data-react]");
+      var v = e.target.closest("[data-pic]"), x = e.target.closest("[data-drop]");
+      if (x && !ntBusy){ ntPics.splice(+x.getAttribute("data-drop"), 1); ntPrev(); }
+      if (v){ $("nt-big").removeAttribute("src"); $("nt-big").setAttribute("data-pid", v.getAttribute("data-pic")); $("nt-big").removeAttribute("data-alt"); $("nt-big").src = "https://lh3.googleusercontent.com/d/" + encodeURIComponent(v.getAttribute("data-pic")) + "=w1600"; $("nt-view").showModal(); }
       if (r) ntReact(r);
       if (o) openNote(o);
       if (g) days.some(function(d, i){
@@ -947,18 +1031,48 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
         return true;
       });
     });
+    /* 照片第一個網址載不到，就換 Google 雲端硬碟的縮圖網址 */
+    document.addEventListener("error", function(e){
+      var m = e.target, id = m.getAttribute && m.getAttribute("data-pid");
+      if (!id || m.getAttribute("data-alt")) return;
+      m.setAttribute("data-alt", "1");
+      m.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + (m.id ? 1600 : 400);
+    }, true);
+    $("nt-close").addEventListener("click", function(){ $("nt-view").close(); });
+    $("nt-view").addEventListener("click", function(e){ if (e.target === this) this.close(); });
+    $("nt-file").addEventListener("change", function(){ ntAdd(this.files); this.value = ""; });
+    $("nt-me").addEventListener("click", function(){
+      if (ntCode){ ntSetCode(""); return; }
+      $("nt-pass").value = ""; $("nt-cerr").textContent = ""; $("nt-code").showModal();
+    });
+    $("nt-cno").addEventListener("click", function(){ $("nt-code").close(); });
+    $("nt-cform").addEventListener("submit", function(e){
+      e.preventDefault();
+      var c = $("nt-pass").value.trim();
+      if (!c) return;
+      $("nt-cerr").textContent = "確認中…";
+      ntCall({check:c}).then(function(j){
+        if (!j.ok){ $("nt-cerr").textContent = "通關碼不對"; return; }
+        ntSetCode(c); $("nt-code").close();
+      }).catch(function(){ $("nt-cerr").textContent = "連不上，等一下再試"; });
+    });
+    ntSetCode(ntCode);
     $("nt-cancel").addEventListener("click", function(){ $("nt-dlg").close(); });
     $("nt-form").addEventListener("submit", function(e){
       e.preventDefault();
       if (ntBusy) return;
       var text = $("nt-text").value.trim(), name = $("nt-name").value.trim(), t = ntTarget || {day:$("nt-day").value, item:""};
-      if (!text){ $("nt-err").textContent = "還沒寫留言喔"; return; }
+      if (!text && !ntPics.length){ $("nt-err").textContent = "還沒寫留言喔"; return; }
       try { localStorage.setItem("nt-name", name); } catch(e2){}
       ntBusy = true; ntPending++; ntSeq++;
       $("nt-send").disabled = true; $("nt-send").textContent = "送出中…"; $("nt-err").textContent = "";
-      ntCall({name:name, text:text, day:t.day, item:t.item, website:$("nt-hp").value}).then(function(j){
+      ntCall({name:name, text:text, day:t.day, item:t.item, website:$("nt-hp").value, id:ntId,
+        photos:ntPics.map(function(d){ return d.split(",")[1]; }), code:ntPics.length ? ntCode : ""}).then(function(j){
         ntDone(j);
+        if (j.badCode) ntSetCode("");
         if (!j.ok){ $("nt-err").textContent = j.error || "沒有送出，再試一次"; return; }
+        if (ntPics.length && !ntCode) ntToast("送出了！照片等 TanTan 同意後就會出現");
+        ntPics = []; ntId = ""; ntPrev();
         $("nt-text").value = ""; $("nt-dlg").close();
       }).catch(function(){ ntDone(); $("nt-err").textContent = "沒有送出，檢查一下網路再試一次"; }).then(function(){
         ntBusy = false; $("nt-send").disabled = false; $("nt-send").textContent = "送出";
