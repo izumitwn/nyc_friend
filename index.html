@@ -304,6 +304,49 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
 .dm-pop small{color:#737B80}
 .dm-pop a{display:inline-block;margin-top:4px;font-size:13.5px}
 
+
+/* ---------- 大家的留言 ---------- */
+[data-notes][hidden],.nt-dlg [hidden],.nt-acts [hidden]{display:none!important}
+.nt-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:5px 16px;font:inherit;font-size:15px;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;background:#FFDF7E;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.nt-btn:hover{background:#FFD25A}
+.nt-btn:active{transform:translate(2px,2px);box-shadow:none}
+.nt-btn:focus-visible,.nt-dlg :focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
+.nt-btn:disabled{opacity:.55;cursor:default}
+.nt-btn.big{font-size:18px;min-height:50px;padding:8px 26px}
+.nt-btn.plain{background:var(--paper)}
+.nt-home{background:#FFF6DA;margin-top:20px}
+.nt-home h2{margin:0 0 4px;font-size:22px;font-weight:normal}
+.nt-home p{margin:0 0 12px}
+.nt-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.nt-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nt-note{border:2px solid var(--ink);border-radius:4px 14px 14px 14px;background:#FFF0BF;padding:8px 12px;font-size:15px;line-height:1.55}
+.nt-note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nt-who{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:#545C61}
+.nt-who b{font-weight:normal;color:var(--ink)}
+.nt-at{display:inline-block;font-size:13px;color:var(--ink);text-underline-offset:2px;background:none;border:0;padding:4px 0;font-family:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.nt-slot{display:grid;gap:8px;margin-top:10px;justify-items:start}
+.nt-slot .nt-list{width:100%}
+.nt-slot.day{margin:0 0 16px}
+.nt-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nt-rs{display:inline-flex;flex-wrap:wrap;gap:6px}
+.nt-r{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:42px;min-height:40px;padding:2px 9px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:2px solid #C9CFD2;border-radius:999px;cursor:pointer}
+.nt-r span{font-size:14px}
+.nt-r:hover{border-color:var(--ink)}
+.nt-r:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
+.nt-r[aria-pressed="true"]{background:#FFDF7E;border-color:var(--ink)}
+.nt-note .nt-rs{margin-top:6px}
+.nt-note .nt-rs{gap:4px}
+.nt-note .nt-r{min-width:38px;min-height:36px;padding:2px 6px;font-size:15px}
+.nt-n{display:block;font-size:12px;line-height:18px;margin-top:3px;border-radius:999px;background:#FFDF7E;border:1.5px solid var(--ink)}
+.nt-dlg{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:var(--line);border-radius:var(--radius);box-shadow:var(--shadow);background:var(--paper);color:var(--ink);padding:18px}
+.nt-dlg::backdrop{background:rgba(63,69,73,.45)}
+.nt-dlg h2{margin:0 0 2px;font-size:20px;font-weight:normal}
+.nt-dlg label{display:block;margin-top:12px;font-size:14px}
+.nt-dlg input,.nt-dlg textarea,.nt-dlg select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:inherit;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 12px}
+.nt-dlg textarea{min-height:104px;resize:vertical}
+.nt-dlg .hp{position:absolute;left:-9999px}
+.nt-err{color:#A53D28;font-size:14px;margin:8px 0 0}
+.nt-err:empty{display:none}
 </style>
 </head>
 <body>
@@ -323,6 +366,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     <div class="nav-links">
       <a href="#top">首頁</a>
       <a href="#days">行程</a>
+      <a href="#notes" data-notes hidden>留言</a>
       <a href="#spots">景點</a>
       <a href="#sos">緊急</a>
     </div>
@@ -438,6 +482,16 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   </div>
 </section>
 
+<!-- ============ 大家的留言：首頁區塊 ============ -->
+<section id="notes-home" data-notes hidden>
+  <div class="card nt-home">
+    <h2>💬 大家的提醒</h2>
+    <p>去過紐約或波士頓？哪裡好吃、哪裡要小心，留言告訴 TanTan！</p>
+    <div id="nt-latest"></div>
+    <div class="nt-acts"><button type="button" class="nt-btn big" data-open>我要留言</button><a class="nt-btn big plain" href="#notes" id="nt-all" style="text-decoration:none" hidden></a></div>
+  </div>
+</section>
+
 <!-- ============ DAYS ============ -->
 <section id="days">
   <h2 class="sec-title">
@@ -448,6 +502,27 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   <div class="card" id="day-panel" role="tabpanel" aria-live="polite"></div>
   <p class="muted">時間為預估，可能臨時調整。</p>
 </section>
+
+<!-- ============ 大家的留言：全部 ============ -->
+<section id="notes" hidden>
+  <h2 class="sec-title">💬 大家的留言</h2>
+  <p><button type="button" class="nt-btn big" data-open>我要留言</button></p>
+  <div id="nt-every"></div>
+</section>
+
+<dialog class="nt-dlg" id="nt-dlg" aria-labelledby="nt-h">
+  <form id="nt-form">
+    <h2 id="nt-h">留言給 TanTan</h2>
+    <div class="muted" id="nt-target"></div>
+    <label id="nt-daywrap">想說哪一天<select id="nt-day"></select></label>
+    <label>你的暱稱<input id="nt-name" maxlength="20" autocomplete="nickname" placeholder="神祕朋友"></label>
+    <label>留言<textarea id="nt-text" maxlength="200" required placeholder="例如：這家要提早排隊！"></textarea></label>
+    <input class="hp" id="nt-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="muted" style="margin:6px 0 0">最多 200 字。所有人都看得到，請不要寫電話、住址或住在哪裡。</p>
+    <p class="nt-err" id="nt-err" role="alert"></p>
+    <div class="nt-acts"><button class="nt-btn" id="nt-send">送出</button><button type="button" class="nt-btn plain" id="nt-cancel">取消</button></div>
+  </form>
+</dialog>
 
 <!-- ============ SPOTS ============ -->
 <section id="spots">
@@ -527,7 +602,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   "use strict";
 
   /* 每次更新網頁時改這一行 */
-  var UPDATED = "2026-12-24 16:38";
+  var UPDATED = "2026-12-24 18:07";
   document.getElementById("stamp").textContent = "朋友版 ・ 更新：" + UPDATED;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -755,6 +830,145 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     });
   }
 
+  /* ---------- 大家的留言（存在 TanTan 的 Google 試算表） ---------- */
+  /* 留言板網址；清空的話整個留言功能會隱藏 */
+  var NOTES_API = "https://script.google.com/macros/s/AKfycbyKC8rNzpcyjEc5vox_GDfIanltA-UjIrFzt6u-KHD7y_IRZA3SkQ7aeAmvWN12Wzzw/exec";
+  var notes = [], reacts = {}, notesState = "loading", ntTarget = null, ntBusy = false, ntSeq = 0;
+  var NT_EMOJI = {"❤️":"愛心", "👍":"讚", "😂":"大笑", "😮":"哇"}, ntPending = 0, ntLatest = null, ntMine = {};
+  try { ntMine = JSON.parse(localStorage.getItem("nt-mine")) || {}; } catch(e){}
+  /* 同一支手機每個表情按一次，再按一次就收回 */
+  function ntReacts(target){
+    if (!target) return "";
+    var r = reacts[target] || {};
+    return '<div class="nt-rs">' + Object.keys(NT_EMOJI).map(function(e){
+      var c = r[e] || 0, on = !!ntMine[target + "|" + e];
+      return '<button type="button" class="nt-r" data-react="' + e + '" data-target="' + esc(target) + '" aria-pressed="' + on + '" aria-label="' + NT_EMOJI[e] + (c ? "，" + c + " 個" : "") + '">' + e + (c ? '<span>' + c + '</span>' : "") + '</button>';
+    }).join("") + '</div>';
+  }
+  function ntBump(target, e, on){
+    var r = reacts[target] = reacts[target] || {}, k = target + "|" + e;
+    r[e] = Math.max(0, (r[e] || 0) + (on ? 1 : -1));
+    if (on) ntMine[k] = 1; else delete ntMine[k];
+    try { localStorage.setItem("nt-mine", JSON.stringify(ntMine)); } catch(e2){}
+  }
+  /* 先記下伺服器回來最新的一份，等手上的動作都送完再換上，畫面才不會跳來跳去 */
+  function ntDone(j){
+    if (j && j.ok && (!ntLatest || j.v >= ntLatest.v)) ntLatest = j;
+    ntPending--;
+    if (!ntPending && ntLatest){ notes = ntLatest.notes; reacts = ntLatest.reacts || {}; notesState = "ok"; ntLatest = null; }
+    paintNotes();
+  }
+  function ntReact(b){
+    var target = b.getAttribute("data-target"), e = b.getAttribute("data-react"), on = !ntMine[target + "|" + e];
+    var home = b.closest("#nt-latest,#nt-every,#day-panel"), all = Array.prototype.slice.call(home.querySelectorAll(".nt-r")), at = all.indexOf(b);
+    ntBump(target, e, on); ntPending++; ntSeq++; paintNotes();
+    var again = home.querySelectorAll(".nt-r")[at];
+    if (again) again.focus({preventScroll:true});
+    ntCall({react:e, target:target, on:on}).then(function(j){ if (!j.ok) throw 0; ntDone(j); })
+      .catch(function(){ ntBump(target, e, !on); ntDone(); });
+  }
+  function $(id){ return document.getElementById(id); }
+  function ntWhen(ts){
+    var d = new Date(ts);
+    return isNaN(d) ? "" : (d.getMonth() + 1) + "/" + d.getDate() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function ntNote(n, where){
+    var at = n.day ? n.day + (n.item ? "・" + n.item : "") : "整趟行程";
+    return '<li class="nt-note"><div class="nt-who"><b>' + esc(n.name) + '</b><span>' + ntWhen(n.ts) + '</span></div><p>' + esc(n.text) + '</p>' + ntReacts(n.id) +
+      (where ? (n.day ? '<button type="button" class="nt-at" data-goto="' + esc(n.day) + '">' + esc(at) + '</button>' : '<span class="nt-who">' + at + '</span>') : "") + '</li>';
+  }
+  function ntList(a, where){ return a.length ? '<ul class="nt-list">' + a.map(function(n){ return ntNote(n, where); }).join("") + '</ul>' : ""; }
+  function paintDayNotes(){
+    if (!NOTES_API) return;
+    var day = days[curDay], here = notes.filter(function(n){ return n.day === day.d; });
+    var slots = Array.prototype.slice.call(panel.querySelectorAll(".nt-slot[data-item]"));
+    var titles = slots.map(function(s){ return s.getAttribute("data-item"); });
+    slots.forEach(function(s, i){
+      var a = here.filter(function(n){ return n.item === titles[i]; });
+      s.innerHTML = ntList(a) + '<div class="nt-foot">' + ntReacts(day.d + "|" + titles[i]) + '<button type="button" class="nt-btn" data-open aria-label="' + esc("留言：" + titles[i]) + '">💬 ' + (a.length ? "我也要說" : "留言") + '</button></div>';
+    });
+    /* 給整天的留言；行程項目改名後，舊留言也放在這裡，不會不見 */
+    var top = panel.querySelector(".nt-slot.day");
+    if (top) top.innerHTML = '<button type="button" class="nt-btn" data-open>💬 對這一天留言</button>' + ntList(here.filter(function(n){ return titles.indexOf(n.item) < 0; }).map(function(n){
+      return n.item ? {id:n.id, ts:n.ts, day:n.day, name:n.name, text:"（" + n.item + "）" + n.text} : n;
+    }));
+  }
+  function paintNotes(){
+    if (!NOTES_API) return;
+    var fresh = notes.slice().sort(function(a, b){ return b.ts - a.ts; });
+    var empty = '<p class="muted">' + (notesState === "loading" ? "留言載入中…" : notesState === "error" ? "留言暫時載入不了，等一下再重新整理看看。" : "還沒有人留言，來當第一個！") + '</p>';
+    $("nt-latest").innerHTML = ntList(fresh.slice(0, 3), true) || empty;
+    $("nt-every").innerHTML = ntList(fresh, true) || empty;
+    $("nt-all").hidden = !fresh.length;
+    $("nt-all").textContent = "看全部 " + fresh.length + " 則";
+    Array.prototype.forEach.call(tabs.children, function(b, i){
+      var c = notes.filter(function(n){ return n.day === days[i].d; }).length, e = b.querySelector(".nt-n");
+      if (!e && c){ e = document.createElement("span"); e.className = "nt-n"; b.appendChild(e); }
+      if (e){ if (c) e.textContent = "💬 " + c; else e.remove(); }
+    });
+    paintDayNotes();
+  }
+  function ntCall(body){
+    return fetch(NOTES_API + (body ? "" : "?t=" + Date.now()), body ? {method:"POST", body:JSON.stringify(body)} : {})
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); });
+  }
+  function loadNotes(){
+    if (!NOTES_API || ntPending) return;
+    var my = ++ntSeq;
+    ntCall().then(function(j){
+      if (my !== ntSeq) return;
+      if (!j.ok) throw 0;
+      notes = j.notes; reacts = j.reacts || {}; notesState = "ok"; paintNotes();
+    }).catch(function(){ if (my === ntSeq && notesState !== "ok"){ notesState = "error"; paintNotes(); } });
+  }
+  function openNote(btn){
+    var slot = btn.closest(".nt-slot");
+    ntTarget = slot ? {day:days[curDay].d, item:slot.getAttribute("data-item") || ""} : null;
+    $("nt-daywrap").hidden = !!ntTarget;
+    $("nt-target").textContent = ntTarget ? ntTarget.day + (ntTarget.item ? "・" + ntTarget.item : "") : "";
+    $("nt-err").textContent = "";
+    $("nt-dlg").showModal();
+    $("nt-text").focus();
+  }
+  function startNotes(){
+    if (!NOTES_API) return;
+    document.querySelectorAll("[data-notes]").forEach(function(e){ e.removeAttribute("hidden"); });
+    $("nt-day").innerHTML = '<option value="">整趟行程</option>' + days.map(function(d){ return '<option value="' + d.d + '">' + d.d + '（' + d.w + '）' + esc(d.where) + '</option>'; }).join("");
+    try { $("nt-name").value = localStorage.getItem("nt-name") || ""; } catch(e){}
+    document.addEventListener("click", function(e){
+      var o = e.target.closest("[data-open]"), g = e.target.closest("[data-goto]");
+      var r = e.target.closest("[data-react]");
+      if (r) ntReact(r);
+      if (o) openNote(o);
+      if (g) days.some(function(d, i){
+        if (d.d !== g.getAttribute("data-goto")) return false;
+        render(i, false); centerTab(i, false);
+        if (location.hash === "#days") route(); else location.hash = "days";
+        return true;
+      });
+    });
+    $("nt-cancel").addEventListener("click", function(){ $("nt-dlg").close(); });
+    $("nt-form").addEventListener("submit", function(e){
+      e.preventDefault();
+      if (ntBusy) return;
+      var text = $("nt-text").value.trim(), name = $("nt-name").value.trim(), t = ntTarget || {day:$("nt-day").value, item:""};
+      if (!text){ $("nt-err").textContent = "還沒寫留言喔"; return; }
+      try { localStorage.setItem("nt-name", name); } catch(e2){}
+      ntBusy = true; ntPending++; ntSeq++;
+      $("nt-send").disabled = true; $("nt-send").textContent = "送出中…"; $("nt-err").textContent = "";
+      ntCall({name:name, text:text, day:t.day, item:t.item, website:$("nt-hp").value}).then(function(j){
+        ntDone(j);
+        if (!j.ok){ $("nt-err").textContent = j.error || "沒有送出，再試一次"; return; }
+        $("nt-text").value = ""; $("nt-dlg").close();
+      }).catch(function(){ ntDone(); $("nt-err").textContent = "沒有送出，檢查一下網路再試一次"; }).then(function(){
+        ntBusy = false; $("nt-send").disabled = false; $("nt-send").textContent = "送出";
+      });
+    });
+    document.addEventListener("visibilitychange", function(){ if (!document.hidden) loadNotes(); });
+    setInterval(function(){ if (!document.hidden) loadNotes(); }, 12e4);
+    paintNotes(); loadNotes();
+  }
+
   function render(i, animate){
     var day = days[i];
     Array.prototype.forEach.call(tabs.children, function(b, j){
@@ -764,7 +978,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     panel.setAttribute("aria-labelledby", "tab-" + i);
     var html = '<div class="day-head">' + icons[day.icon] +
       '<div><h3>' + esc(day.d) + '（' + day.w + '）</h3><div class="where">' + esc(day.where) + '</div>' + wxHTML(day) + '</div></div>' +
-      '<ol class="timeline">' + withSunset(day).map(function(it){
+      (NOTES_API ? '<div class="nt-slot day"></div>' : "") + '<ol class="timeline">' + withSunset(day).map(function(it){
         if (it.sunset) return '<li class="tl sunset"><div class="tl-time">' + esc(it.t) + '</div>' +
           '<span class="tl-dot sun-dot" aria-hidden="true"></span>' +
           '<div class="tl-card"><div class="tl-title"><svg class="sun-ico" viewBox="0 0 32 20" aria-hidden="true">' +
@@ -776,10 +990,11 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
         /* 朋友版：每格只留時間和地點 */
         return '<li class="tl"' + (it.spot ? ' id="item-' + it.spot + '"' : "") + '><div class="tl-time">' + esc(it.t) + '</div>' +
           '<span class="tl-dot" aria-hidden="true"></span>' +
-          '<div class="tl-card"><div class="tl-title">' + esc(it.title) + '</div></div></li>';
+          '<div class="tl-card"><div class="tl-title">' + esc(it.title) + '</div>' + (NOTES_API ? '<div class="nt-slot" data-item="' + esc(it.title) + '"></div>' : "") + '</div></li>';
       }).join("") + '</ol>';
     panel.innerHTML = html + '<div id="daymap-slot"></div>';
     curDay = i;
+    paintDayNotes();
     scheduleDayMap(i);
     if (animate && !reduceMotion){
       panel.classList.remove("bounce");
@@ -1067,12 +1282,12 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   }
 
   /* 首頁＋行程在主頁；景點是獨立頁面 */
-  var PAGES = ["spots", "sos"];
+  var PAGES = NOTES_API ? ["spots", "sos", "notes"] : ["spots", "sos"];
   function route(){
     var h = location.hash.slice(1);
     var page = h.indexOf("spot-") === 0 ? "spots" : (PAGES.indexOf(h) >= 0 ? h : "home");
     Array.prototype.forEach.call(document.querySelectorAll("main > section"), function(sec){
-      var show = page === "home" ? (sec.id === "top" || sec.id === "days") : sec.id === page;
+      var show = page === "home" ? (sec.id === "top" || sec.id === "days" || (NOTES_API && sec.id === "notes-home")) : sec.id === page;
       sec.hidden = !show;
       sec.classList.toggle("page", page !== "home" && show);
     });
@@ -1098,6 +1313,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   }
   window.addEventListener("hashchange", route);
   route();
+  startNotes();
   refreshWeather();
 
 })();
