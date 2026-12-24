@@ -324,20 +324,26 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
 .nt-who{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:#545C61}
 .nt-who b{font-weight:normal;color:var(--ink)}
 .nt-at{display:inline-block;font-size:13px;color:var(--ink);text-underline-offset:2px;background:none;border:0;padding:4px 0;font-family:inherit;text-decoration:underline;cursor:pointer;text-align:left}
-.nt-rs + .nt-at,.nt-rs + .nt-who{margin-left:8px}
+.nt-like + .nt-at,.nt-like + .nt-who{margin-left:8px}
 .nt-slot{display:grid;gap:8px;margin-top:10px;justify-items:start}
 .nt-slot .nt-list{width:100%}
 .nt-slot.day{margin:0 0 16px}
 .nt-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.nt-rs{display:inline-flex;flex-wrap:wrap;gap:6px}
-.nt-r{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:42px;min-height:40px;padding:2px 9px;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:2px solid #C9CFD2;border-radius:999px;cursor:pointer}
-.nt-r span{font-size:14px}
-.nt-r:hover{border-color:var(--ink)}
-.nt-r:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
-.nt-r[aria-pressed="true"]{background:#FFDF7E;border-color:var(--ink)}
-.nt-note .nt-rs{margin-top:6px}
-.nt-note .nt-rs{gap:4px}
-.nt-note .nt-r{min-width:38px;min-height:36px;padding:2px 6px;font-size:15px}
+.nt-like{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:2px 12px;font:inherit;font-size:14px;color:#545C61;background:var(--paper);border:2px solid #C9CFD2;border-radius:999px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.nt-like i{font-style:normal;font-size:16px;letter-spacing:-2px;margin-right:2px}
+.nt-like i.none{filter:grayscale(1);opacity:.75}
+.nt-like:hover{border-color:var(--ink)}
+.nt-like:focus-visible,.nt-pick button:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
+.nt-like[aria-pressed="true"]{background:#FFDF7E;border-color:var(--ink);color:var(--ink)}
+.nt-note .nt-like{margin-top:6px;min-height:36px;padding:2px 10px}
+.nt-pick{position:fixed;z-index:70;display:flex;gap:2px;padding:4px 8px;background:var(--paper);border:3px solid var(--ink);border-radius:999px;box-shadow:3px 5px 0 var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:nt-pop .16s ease-out}
+.nt-pick[hidden]{display:none}
+.nt-pick button{width:48px;height:48px;padding:0;font-size:28px;line-height:1;background:none;border:0;border-radius:50%;cursor:pointer;transition:transform .12s;touch-action:manipulation}
+.nt-pick button[aria-pressed="true"]{background:#FFDF7E}
+.nt-pick button.on{transform:translateY(-8px) scale(1.35)}
+@media (hover:hover){.nt-pick button:hover{transform:translateY(-8px) scale(1.35)}}
+@keyframes nt-pop{from{opacity:0;transform:translateY(10px) scale(.85)}}
+@media (prefers-reduced-motion:reduce){.nt-pick{animation:none}.nt-pick button{transition:none}}
 .nt-n{display:block;font-size:12px;line-height:18px;margin-top:3px;border-radius:999px;background:#FFDF7E;border:1.5px solid var(--ink)}
 .nt-dlg{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:var(--line);border-radius:var(--radius);box-shadow:var(--shadow);background:var(--paper);color:var(--ink);padding:18px}
 .nt-dlg::backdrop{background:rgba(63,69,73,.45)}
@@ -617,7 +623,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   "use strict";
 
   /* 每次更新網頁時改這一行 */
-  var UPDATED = "2026-12-24 18:32";
+  var UPDATED = "2026-12-24 18:47";
   document.getElementById("stamp").textContent = "朋友版 ・ 更新：" + UPDATED;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -848,23 +854,28 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   /* ---------- 大家的留言（存在 TanTan 的 Google 試算表） ---------- */
   /* 留言板網址；清空的話整個留言功能會隱藏 */
   var NOTES_API = "https://script.google.com/macros/s/AKfycbyKC8rNzpcyjEc5vox_GDfIanltA-UjIrFzt6u-KHD7y_IRZA3SkQ7aeAmvWN12Wzzw/exec";
+  var NT_MINE = /b=family/.test(NOTES_API) ? "nt-mine-family" : "nt-mine";
   var notes = [], reacts = {}, notesState = "loading", ntTarget = null, ntBusy = false, ntSeq = 0;
   var NT_EMOJI = {"❤️":"愛心", "👍":"讚", "😂":"大笑", "😮":"哇"}, ntPending = 0, ntLatest = null, ntMine = {};
-  try { ntMine = JSON.parse(localStorage.getItem("nt-mine")) || {}; } catch(e){}
-  /* 同一支手機每個表情按一次，再按一次就收回 */
+  try { ntMine = JSON.parse(localStorage.getItem(NT_MINE)) || {}; } catch(e){}
+  /* 像 Facebook：平常只有一顆小按鈕，滑鼠移過去或手指長按才浮出全部表情；每人每則一個 */
+  function ntMy(target){
+    return Object.keys(NT_EMOJI).filter(function(e){ return ntMine[target + "|" + e]; });
+  }
   function ntReacts(target){
     if (!target) return "";
-    var r = reacts[target] || {};
-    return '<div class="nt-rs">' + Object.keys(NT_EMOJI).map(function(e){
-      var c = r[e] || 0, on = !!ntMine[target + "|" + e];
-      return '<button type="button" class="nt-r" data-react="' + e + '" data-target="' + esc(target) + '" aria-pressed="' + on + '" aria-label="' + NT_EMOJI[e] + (c ? "，" + c + " 個" : "") + '">' + e + (c ? '<span>' + c + '</span>' : "") + '</button>';
-    }).join("") + '</div>';
+    var r = reacts[target] || {}, my = ntMy(target);
+    var has = Object.keys(NT_EMOJI).filter(function(e){ return r[e] > 0; }).sort(function(a, b){ return r[b] - r[a]; });
+    var sum = has.reduce(function(n, e){ return n + r[e]; }, 0);
+    return '<button type="button" class="nt-like" data-like="' + esc(target) + '" aria-haspopup="true" aria-pressed="' + !!my.length + '" aria-label="' +
+      (sum ? "表情：" + has.map(function(e){ return NT_EMOJI[e] + " " + r[e]; }).join("、") : "按讚") + (my.length ? "，你按了" + NT_EMOJI[my[0]] : "") + '。長按或按向上鍵可選其他表情">' +
+      (sum ? '<i>' + has.join("") + '</i>' + sum : '<i class="none">👍</i>讚') + '</button>';
   }
   function ntBump(target, e, on){
     var r = reacts[target] = reacts[target] || {}, k = target + "|" + e;
     r[e] = Math.max(0, (r[e] || 0) + (on ? 1 : -1));
     if (on) ntMine[k] = 1; else delete ntMine[k];
-    try { localStorage.setItem("nt-mine", JSON.stringify(ntMine)); } catch(e2){}
+    try { localStorage.setItem(NT_MINE, JSON.stringify(ntMine)); } catch(e2){}
   }
   /* 先記下伺服器回來最新的一份，等手上的動作都送完再換上，畫面才不會跳來跳去 */
   function ntDone(j){
@@ -873,14 +884,100 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     if (!ntPending && ntLatest){ notes = ntLatest.notes; reacts = ntLatest.reacts || {}; notesState = "ok"; ntLatest = null; }
     paintNotes();
   }
-  function ntReact(b){
-    var target = b.getAttribute("data-target"), e = b.getAttribute("data-react"), on = !ntMine[target + "|" + e];
-    var home = b.closest("#nt-latest,#nt-every,#day-panel"), all = Array.prototype.slice.call(home.querySelectorAll(".nt-r")), at = all.indexOf(b);
-    ntBump(target, e, on); ntPending++; ntSeq++; paintNotes();
-    var again = home.querySelectorAll(".nt-r")[at];
-    if (again) again.focus({preventScroll:true});
+  function ntSend(target, e, on){
+    ntBump(target, e, on); ntPending++; ntSeq++;
     ntCall({react:e, target:target, on:on}).then(function(j){ if (!j.ok) throw 0; ntDone(j); })
       .catch(function(){ ntBump(target, e, !on); ntDone(); });
+  }
+  /* 選一個表情；選原本那個就是收回，選別的就是換掉 */
+  function ntChoose(target, e, focus){
+    var my = ntMy(target);
+    my.forEach(function(m){ ntSend(target, m, false); });
+    if (my.indexOf(e) < 0) ntSend(target, e, true);
+    paintNotes();
+    if (focus) Array.prototype.some.call(document.querySelectorAll(".nt-like"), function(b){
+      if (b.getAttribute("data-like") !== target || !b.offsetParent) return false;
+      b.focus({preventScroll:true}); return true;
+    });
+  }
+  function startPick(){
+    var box = document.createElement("div"), target = "", timer = 0, away = 0, hold = null, slide = false;
+    box.className = "nt-pick"; box.hidden = true;
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", "選表情");
+    document.body.appendChild(box);
+    function close(){ clearTimeout(timer); clearTimeout(away); box.hidden = true; target = ""; }
+    function open(b, focus){
+      clearTimeout(away);
+      target = b.getAttribute("data-like");
+      var my = ntMy(target), at = b.getBoundingClientRect();
+      box.innerHTML = Object.keys(NT_EMOJI).map(function(e){ return '<button type="button" data-emo="' + e + '" aria-label="' + NT_EMOJI[e] + '" aria-pressed="' + (my.indexOf(e) >= 0) + '">' + e + '</button>'; }).join("");
+      box.hidden = false;
+      var w = box.offsetWidth, h = box.offsetHeight, top = at.top - h - 8;
+      box.style.left = Math.max(8, Math.min(at.left - 6, document.documentElement.clientWidth - w - 12)) + "px";
+      box.style.top = (top < 70 ? at.bottom + 8 : top) + "px";
+      if (focus) box.firstChild.focus();
+    }
+    function hot(x, y){
+      var el = document.elementFromPoint(x, y), on = el && el.closest(".nt-pick button");
+      /* 手指蓋住表情時，稍微偏下也算選到 */
+      if (!on){ el = document.elementFromPoint(x, y - 44); on = el && el.closest(".nt-pick button"); }
+      Array.prototype.forEach.call(box.children, function(b){ b.classList.toggle("on", b === on); });
+      return on;
+    }
+    function pick(e, focus){ var t = target; close(); ntChoose(t, e, focus); }
+    /* 電腦：滑鼠移過去 */
+    document.addEventListener("pointerover", function(e){
+      if (e.pointerType !== "mouse") return;
+      var b = e.target.closest && e.target.closest(".nt-like");
+      if (b){ clearTimeout(away); clearTimeout(timer); if (box.hidden || target !== b.getAttribute("data-like")) timer = setTimeout(function(){ if (b.isConnected) open(b); }, 250); }
+      else if (box.contains(e.target)) clearTimeout(away);
+      else { clearTimeout(timer); clearTimeout(away); if (!box.hidden) away = setTimeout(close, 350); }
+    });
+    /* 手機：長按浮出，可以直接滑過去放開，也可以放開再點 */
+    document.addEventListener("touchstart", function(e){
+      var b = e.target.closest(".nt-like"), p = e.touches[0];
+      clearTimeout(timer); hold = null; slide = false;
+      if (!box.hidden && !box.contains(e.target)) close();
+      if (!b || e.touches.length > 1) return;
+      hold = {x:p.clientX, y:p.clientY};
+      timer = setTimeout(function(){ if (!hold || !b.isConnected) return; slide = true; open(b); if (navigator.vibrate) navigator.vibrate(10); }, 380);
+    }, {passive:true});
+    document.addEventListener("touchmove", function(e){
+      if (!hold) return;
+      var p = e.touches[0];
+      if (slide){ e.preventDefault(); if (Math.abs(p.clientX - hold.x) + Math.abs(p.clientY - hold.y) > 10) hot(p.clientX, p.clientY); }
+      else if (Math.abs(p.clientX - hold.x) + Math.abs(p.clientY - hold.y) > 10){ clearTimeout(timer); hold = null; }
+    }, {passive:false});
+    document.addEventListener("touchend", function(e){
+      clearTimeout(timer);
+      if (slide){
+        e.preventDefault();
+        var on = box.querySelector(".on");
+        if (on) pick(on.getAttribute("data-emo"));
+      }
+      hold = null; slide = false;
+    }, {passive:false});
+    document.addEventListener("touchcancel", function(){ clearTimeout(timer); hold = null; slide = false; });
+    document.addEventListener("contextmenu", function(e){ if (e.target.closest(".nt-like,.nt-pick")) e.preventDefault(); });
+    document.addEventListener("click", function(e){
+      var m = e.target.closest("[data-emo]"), b = e.target.closest(".nt-like");
+      if (m) return pick(m.getAttribute("data-emo"), e.detail === 0);
+      if (!b) return close();
+      var t = b.getAttribute("data-like"), my = ntMy(t);
+      close(); ntChoose(t, my[0] || "👍", true);
+    });
+    document.addEventListener("keydown", function(e){
+      var b = e.target.closest && e.target.closest(".nt-like");
+      if (b && (e.key === "ArrowUp" || e.key === "ArrowDown")){ e.preventDefault(); open(b, true); return; }
+      if (box.hidden) return;
+      if (e.key === "Escape"){ var t = target; close(); Array.prototype.some.call(document.querySelectorAll(".nt-like"), function(x){ if (x.getAttribute("data-like") !== t || !x.offsetParent) return false; x.focus(); return true; }); }
+      if (box.contains(e.target) && (e.key === "ArrowRight" || e.key === "ArrowLeft")){
+        e.preventDefault();
+        var n = e.key === "ArrowRight" ? e.target.nextSibling : e.target.previousSibling;
+        if (n) n.focus();
+      }
+    });
+    window.addEventListener("scroll", function(){ if (!slide && !box.hidden) close(); }, {passive:true});
   }
   var ntPics = [], ntId = "";
   function ntNewId(){
@@ -964,7 +1061,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     paintDayNotes();
   }
   function ntCall(body){
-    return fetch(NOTES_API + (body ? "" : "?t=" + Date.now()), body ? {method:"POST", body:JSON.stringify(body)} : {})
+    return fetch(NOTES_API + (body ? "" : (NOTES_API.indexOf("?") < 0 ? "?t=" : "&t=") + Date.now()), body ? {method:"POST", body:JSON.stringify(body)} : {})
       .then(function(r){ if (!r.ok) throw 0; return r.json(); });
   }
   function loadNotes(){
@@ -993,11 +1090,9 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     try { $("nt-name").value = localStorage.getItem("nt-name") || ""; } catch(e){}
     document.addEventListener("click", function(e){
       var o = e.target.closest("[data-open]"), g = e.target.closest("[data-goto]");
-      var r = e.target.closest("[data-react]");
       var v = e.target.closest("[data-pic]"), x = e.target.closest("[data-drop]");
       if (x && !ntBusy){ ntPics.splice(+x.getAttribute("data-drop"), 1); ntPrev(); }
       if (v){ $("nt-big").removeAttribute("src"); $("nt-big").setAttribute("data-pid", v.getAttribute("data-pic")); $("nt-big").removeAttribute("data-alt"); $("nt-big").src = "https://lh3.googleusercontent.com/d/" + encodeURIComponent(v.getAttribute("data-pic")) + "=w1600"; $("nt-view").showModal(); }
-      if (r) ntReact(r);
       if (o) openNote(o);
       if (g) days.some(function(d, i){
         if (d.d !== g.getAttribute("data-goto")) return false;
@@ -1037,6 +1132,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     });
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) loadNotes(); });
     setInterval(function(){ if (!document.hidden) loadNotes(); }, 12e4);
+    startPick();
     paintNotes(); loadNotes();
   }
 
