@@ -324,6 +324,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
 .nt-who{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:#545C61}
 .nt-who b{font-weight:normal;color:var(--ink)}
 .nt-at{display:inline-block;font-size:13px;color:var(--ink);text-underline-offset:2px;background:none;border:0;padding:4px 0;font-family:inherit;text-decoration:underline;cursor:pointer;text-align:left}
+.nt-rs + .nt-at,.nt-rs + .nt-who{margin-left:8px}
 .nt-slot{display:grid;gap:8px;margin-top:10px;justify-items:start}
 .nt-slot .nt-list{width:100%}
 .nt-slot.day{margin:0 0 16px}
@@ -356,9 +357,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
 .nt-view{border:0;padding:0;background:none;max-width:100vw;max-height:100dvh;margin:auto;text-align:center}
 .nt-view::backdrop{background:rgba(30,34,37,.88)}
 .nt-view img{display:block;max-width:94vw;max-height:80dvh;margin:0 auto 12px;border-radius:10px}
-.nt-me{font:inherit;font-size:13px;color:#545C61;background:none;border:0;padding:12px 0;text-decoration:underline;cursor:pointer}
-.nt-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:15px}
-.nt-toast:empty{display:none}
+
 .nt-err{color:#A53D28;font-size:14px;margin:8px 0 0}
 .nt-err:empty{display:none}
 </style>
@@ -499,8 +498,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
 <!-- ============ 大家的留言：首頁區塊 ============ -->
 <section id="notes-home" data-notes hidden>
   <div class="card nt-home">
-    <h2>💬 大家的提醒</h2>
-    <p>去過紐約或波士頓？哪裡好吃、哪裡要小心，留言告訴 TanTan！</p>
+    <h2>💬 留個言</h2>
     <div id="nt-latest"></div>
     <div class="nt-acts"><button type="button" class="nt-btn big" data-open>我要留言</button><a class="nt-btn big plain" href="#notes" id="nt-all" style="text-decoration:none" hidden></a></div>
   </div>
@@ -519,23 +517,11 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
 
 <!-- ============ 大家的留言：全部 ============ -->
 <section id="notes" hidden>
-  <h2 class="sec-title">💬 大家的留言</h2>
+  <h2 class="sec-title">💬 留個言</h2>
   <p><button type="button" class="nt-btn big" data-open>我要留言</button></p>
   <div id="nt-every"></div>
-  <button type="button" class="nt-me" id="nt-me">TanTan 專用</button>
 </section>
-<div class="nt-toast" id="nt-toast" role="status"></div>
 <dialog class="nt-view" id="nt-view" aria-label="放大照片"><img id="nt-big" alt="留言附的照片"><button type="button" class="nt-btn plain" id="nt-close">關閉</button></dialog>
-<dialog class="nt-dlg" id="nt-code" aria-labelledby="nt-ch">
-  <form id="nt-cform">
-    <h2 id="nt-ch">TanTan 專用</h2>
-    <div class="muted">輸入通關碼後，這支手機傳的照片會馬上顯示。</div>
-    <label>通關碼<input id="nt-pass" type="password" autocomplete="off"></label>
-    <p class="nt-err" id="nt-cerr" role="alert"></p>
-    <div class="nt-acts"><button class="nt-btn">確定</button><button type="button" class="nt-btn plain" id="nt-cno">取消</button></div>
-  </form>
-</dialog>
-
 <dialog class="nt-dlg" id="nt-dlg" aria-labelledby="nt-h">
   <form id="nt-form">
     <h2 id="nt-h">留言給 TanTan</h2>
@@ -631,7 +617,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   "use strict";
 
   /* 每次更新網頁時改這一行 */
-  var UPDATED = "2026-12-24 18:23";
+  var UPDATED = "2026-12-24 18:32";
   document.getElementById("stamp").textContent = "朋友版 ・ 更新：" + UPDATED;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -896,8 +882,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     ntCall({react:e, target:target, on:on}).then(function(j){ if (!j.ok) throw 0; ntDone(j); })
       .catch(function(){ ntBump(target, e, !on); ntDone(); });
   }
-  var ntPics = [], ntId = "", ntCode = "";
-  try { ntCode = localStorage.getItem("nt-code") || ""; } catch(e){}
+  var ntPics = [], ntId = "";
   function ntNewId(){
     var b = crypto.getRandomValues(new Uint8Array(16)), h = Array.prototype.map.call(b, function(x){ return ("0" + x.toString(16)).slice(-2); }).join("");
     return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
@@ -921,7 +906,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   }
   function ntPrev(){
     $("nt-prev").innerHTML = ntPics.map(function(d, i){ return '<button type="button" class="nt-pic" data-drop="' + i + '" aria-label="拿掉第 ' + (i + 1) + ' 張照片"><img src="' + d + '" alt=""><i aria-hidden="true">×</i></button>'; }).join("");
-    $("nt-phint").textContent = !ntPics.length ? "" : ntCode ? "你的照片會馬上顯示。" : "照片要等 TanTan 同意後才會出現。";
+    $("nt-phint").textContent = ntPics.length ? "送出後會直接出現，有網址的人都看得到。" : "";
   }
   function ntAdd(files){
     var list = Array.prototype.slice.call(files), room = 3 - ntPics.length;
@@ -936,16 +921,6 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     return '<div class="nt-pics">' + n.pics.map(function(id, i){
       return '<button type="button" class="nt-pic" data-pic="' + esc(id) + '" aria-label="放大第 ' + (i + 1) + ' 張照片"><img loading="lazy" referrerpolicy="no-referrer" data-pid="' + esc(id) + '" src="https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w400" alt=""></button>';
     }).join("") + '</div>';
-  }
-  function ntToast(t){
-    $("nt-toast").textContent = t;
-    clearTimeout(ntToast.t); ntToast.t = setTimeout(function(){ $("nt-toast").textContent = ""; }, 6000);
-  }
-  function ntSetCode(c){
-    ntCode = c;
-    try { if (c) localStorage.setItem("nt-code", c); else localStorage.removeItem("nt-code"); } catch(e){}
-    $("nt-me").textContent = c ? "TanTan 模式開啟中（點一下關閉）" : "TanTan 專用";
-    ntPrev();
   }
   function $(id){ return document.getElementById(id); }
   function ntWhen(ts){
@@ -976,7 +951,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   function paintNotes(){
     if (!NOTES_API) return;
     var fresh = notes.slice().sort(function(a, b){ return b.ts - a.ts; });
-    var empty = '<p class="muted">' + (notesState === "loading" ? "留言載入中…" : notesState === "error" ? "留言暫時載入不了，等一下再重新整理看看。" : "還沒有人留言，來當第一個！") + '</p>';
+    var empty = notesState === "loading" || notesState === "error" ? '<p class="muted">' + (notesState === "loading" ? "留言載入中…" : "留言暫時載入不了，等一下再重新整理看看。") + '</p>' : "";
     $("nt-latest").innerHTML = ntList(fresh.slice(0, 3), true) || empty;
     $("nt-every").innerHTML = ntList(fresh, true) || empty;
     $("nt-all").hidden = !fresh.length;
@@ -1041,22 +1016,6 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
     $("nt-close").addEventListener("click", function(){ $("nt-view").close(); });
     $("nt-view").addEventListener("click", function(e){ if (e.target === this) this.close(); });
     $("nt-file").addEventListener("change", function(){ ntAdd(this.files); this.value = ""; });
-    $("nt-me").addEventListener("click", function(){
-      if (ntCode){ ntSetCode(""); return; }
-      $("nt-pass").value = ""; $("nt-cerr").textContent = ""; $("nt-code").showModal();
-    });
-    $("nt-cno").addEventListener("click", function(){ $("nt-code").close(); });
-    $("nt-cform").addEventListener("submit", function(e){
-      e.preventDefault();
-      var c = $("nt-pass").value.trim();
-      if (!c) return;
-      $("nt-cerr").textContent = "確認中…";
-      ntCall({check:c}).then(function(j){
-        if (!j.ok){ $("nt-cerr").textContent = "通關碼不對"; return; }
-        ntSetCode(c); $("nt-code").close();
-      }).catch(function(){ $("nt-cerr").textContent = "連不上，等一下再試"; });
-    });
-    ntSetCode(ntCode);
     $("nt-cancel").addEventListener("click", function(){ $("nt-dlg").close(); });
     $("nt-form").addEventListener("submit", function(e){
       e.preventDefault();
@@ -1067,11 +1026,9 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
       ntBusy = true; ntPending++; ntSeq++;
       $("nt-send").disabled = true; $("nt-send").textContent = "送出中…"; $("nt-err").textContent = "";
       ntCall({name:name, text:text, day:t.day, item:t.item, website:$("nt-hp").value, id:ntId,
-        photos:ntPics.map(function(d){ return d.split(",")[1]; }), code:ntPics.length ? ntCode : ""}).then(function(j){
+        photos:ntPics.map(function(d){ return d.split(",")[1]; })}).then(function(j){
         ntDone(j);
-        if (j.badCode) ntSetCode("");
         if (!j.ok){ $("nt-err").textContent = j.error || "沒有送出，再試一次"; return; }
-        if (ntPics.length && !ntCode) ntToast("送出了！照片等 TanTan 同意後就會出現");
         ntPics = []; ntId = ""; ntPrev();
         $("nt-text").value = ""; $("nt-dlg").close();
       }).catch(function(){ ntDone(); $("nt-err").textContent = "沒有送出，檢查一下網路再試一次"; }).then(function(){
