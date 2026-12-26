@@ -625,7 +625,7 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
   "use strict";
 
   /* 每次更新網頁時改這一行 */
-  var UPDATED = "2026-12-26 15:11";
+  var UPDATED = "2026-12-26 19:48";
   document.getElementById("stamp").textContent = "朋友版 ・ 更新：" + UPDATED;
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -637,12 +637,23 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
      off＝比 UTC 快幾小時；行程有變就改 at（抵達那一刻） */
   var LEGS = [
     {at:Date.parse("2026-12-26T00:00:00+08:00"), off:8, place:"台北"},
-    {at:Date.parse("2026-12-26T23:00:00+09:00"), off:9, place:"仁川"},
-    {at:Date.parse("2026-12-27T09:00:00-05:00"), off:-5, place:"波士頓"},
+    {at:Date.parse("2026-12-26T22:55:00+09:00"), off:9, place:"仁川"},
+    {at:Date.parse("2026-12-27T08:50:00-05:00"), off:-5, place:"波士頓"},
     {at:Date.parse("2026-12-30T13:00:00-05:00"), off:-5, place:"紐約"},
-    {at:Date.parse("2027-01-10T18:00:00+09:00"), off:9, place:"仁川"},
-    {at:Date.parse("2027-01-11T12:00:00+08:00"), off:8, place:"台北"}
+    {at:Date.parse("2027-01-10T17:45:00+09:00"), off:9, place:"仁川"},
+    {at:Date.parse("2027-01-11T11:00:00+08:00"), off:8, place:"台北"}
   ];
+  /* 飛行中＝沒有訊號。[起飛, 抵達, 目的地]；延誤就改這裡的時間（LEGS 的 at 也要一起改） */
+  var FLY = [
+    ["2026-12-26T19:25:00+08:00", "2026-12-26T22:55:00+09:00", "仁川"],
+    ["2026-12-27T09:10:00+09:00", "2026-12-27T08:50:00-05:00", "波士頓"],
+    ["2027-01-09T12:00:00-05:00", "2027-01-10T17:45:00+09:00", "仁川"],
+    ["2027-01-11T09:00:00+09:00", "2027-01-11T11:00:00+08:00", "台北"]
+  ];
+  function twTime(ms){
+    var t = new Date(ms + 8 * 36e5);
+    return (t.getUTCMonth() + 1) + "/" + t.getUTCDate() + " " + pad(t.getUTCHours()) + ":" + pad(t.getUTCMinutes());
+  }
   function here(now){
     var leg = LEGS[0];
     LEGS.forEach(function(x){ if (now >= x.at) leg = x; });
@@ -666,8 +677,9 @@ footer svg{width:120px;height:auto;display:block;margin:0 auto 6px}
       put("count", box(Math.floor(diff / 864e5), "天") + box(pad(Math.floor(diff % 864e5 / 36e5)), "小時") + box(pad(Math.floor(diff % 36e5 / 6e4)), "分鐘"));
     } else if (now < returnAt){
       var h = here(now);
-      put("count", box(h.date, h.week, true) + box(h.time, h.place + "時間", true));
-      put("count-note", "TanTan 旅途中・" + h.place + (h.off === 8 ? "跟台灣同時間" : "比台灣" + (h.off > 8 ? "快 " : "慢 ") + Math.abs(h.off - 8) + " 小時"));
+      var fly = FLY.filter(function(f){ return now >= Date.parse(f[0]) && now < Date.parse(f[1]); })[0];
+      put("count", box(h.date, h.week, true) + (fly ? box("飛行中", "無訊號", true) : box(h.time, h.place + "時間", true)));
+      put("count-note", fly ? "預計台灣時間 " + twTime(Date.parse(fly[1])) + " 恢復訊號" : "TanTan 旅途中・" + h.place + (h.off === 8 ? "跟台灣同時間" : "比台灣" + (h.off > 8 ? "快 " : "慢 ") + Math.abs(h.off - 8) + " 小時"));
     } else {
       put("count", box("完", "") + box("美", "") + box("了", ""));
       put("count-note", "歡迎回家");
